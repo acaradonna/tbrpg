@@ -1,0 +1,447 @@
+{
+  "dataVersion": 2,
+  "rules": {
+    "hpStatId": "hp",
+    "speedStatId": "spd",
+    "battleRewards": {
+      "winXp": {
+        "combat": 10
+      },
+      "winItems": [
+        {
+          "itemId": "potion",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "stats": [
+    { "id": "hp", "name": "HP" },
+    { "id": "spd", "name": "Speed" },
+    { "id": "atk", "name": "Attack" },
+    { "id": "str", "name": "Strength" },
+    { "id": "def", "name": "Defense" }
+  ],
+  "xpTracks": [
+    {
+      "id": "combat",
+      "name": "Combat",
+      "description": "Earned by winning battles.",
+      "levelThresholds": [0, 10, 25, 45, 70],
+      "statIncreasesPerLevel": {
+        "hp": 5,
+        "atk": 1,
+        "def": 1
+      }
+    }
+  ],
+  "moves": [
+    {
+      "id": "strike",
+      "name": "Strike",
+      "description": "A basic attack.",
+      "target": "Enemy",
+      "effects": [
+        {
+          "type": "DealDamage",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 6 },
+          "attackStat": "atk",
+          "defenseStat": "def",
+          "accuracy": 0.9,
+          "critChance": 0.1,
+          "critMultiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "toxicNeedle",
+      "name": "Toxic Needle",
+      "description": "A quick jab that may poison the target.",
+      "target": "Enemy",
+      "effects": [
+        {
+          "type": "DealDamage",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 4, "bonus": 1 },
+          "attackStat": "atk",
+          "defenseStat": "def",
+          "accuracy": 0.95
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "poisoned",
+          "chance": 0.7
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "description": "Raise defense for a couple turns.",
+      "target": "Self",
+      "effects": [
+        {
+          "type": "ModifyStat",
+          "target": "Self",
+          "statId": "def",
+          "add": 2,
+          "durationTurns": 2
+        }
+      ]
+    },
+    {
+      "id": "firstAid",
+      "name": "First Aid",
+      "description": "Patch yourself up.",
+      "target": "Self",
+      "effects": [
+        {
+          "type": "Heal",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 4, "bonus": 2 }
+        }
+      ]
+    },
+    {
+      "id": "cleanse",
+      "name": "Cleanse",
+      "description": "Remove poison effects from yourself.",
+      "target": "Self",
+      "effects": [
+        {
+          "type": "Cleanse",
+          "byTag": "poison"
+        }
+      ]
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "description": "Boost your speed temporarily.",
+      "target": "Self",
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "haste"
+        }
+      ]
+    },
+    {
+      "id": "restrain",
+      "name": "Restrain",
+      "description": "Attempt to put the target into a grapple.",
+      "target": "Enemy",
+      "tags": ["grapple"],
+      "requirements": {
+        "actorHasStatusIds": [],
+        "actorHasLinkedStatusIds": [],
+        "forbidActorStatusIds": ["restraining", "restrained"],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": [],
+        "forbidTargetStatusIds": ["restraining", "restrained"]
+      },
+      "effects": [
+        {
+          "type": "StatContest",
+          "context": "Restrain",
+          "sourceStatId": "str",
+          "targetStatId": "str",
+          "sourceRoll": { "count": 1, "sides": 20 },
+          "targetRoll": { "count": 1, "sides": 20 },
+          "successIf": "SourceGreater",
+          "successEffects": [
+            { "type": "ApplyStatus", "target": "Self", "statusId": "restraining", "linkTo": "Target" },
+            { "type": "ApplyStatus", "target": "Target", "statusId": "restrained", "linkTo": "Source" }
+          ],
+          "failureEffects": []
+        }
+      ]
+    },
+    {
+      "id": "noogie",
+      "name": "Noogie",
+      "description": "A humiliating attack that is hard to dodge while restrained.",
+      "target": "Enemy",
+      "tags": ["grapple", "guaranteedWhileGrappling"],
+      "requirements": {
+        "actorHasStatusIds": [],
+        "actorHasLinkedStatusIds": ["restraining"],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": ["restrained"],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [
+        {
+          "type": "DealDamage",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 4, "bonus": 1 },
+          "attackStat": "str",
+          "defenseStat": "def",
+          "accuracy": 1
+        }
+      ]
+    },
+    {
+      "id": "throw",
+      "name": "Throw",
+      "description": "Slam the restrained target and end the grapple.",
+      "target": "Enemy",
+      "tags": ["grapple", "guaranteedWhileGrappling"],
+      "requirements": {
+        "actorHasStatusIds": [],
+        "actorHasLinkedStatusIds": ["restraining"],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": ["restrained"],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [
+        {
+          "type": "DealDamage",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 6, "bonus": 2 },
+          "attackStat": "str",
+          "defenseStat": "def",
+          "accuracy": 1
+        },
+        { "type": "RemoveStatus", "target": "Target", "statusId": "restrained", "linkedTo": "Source" },
+        { "type": "RemoveStatus", "target": "Self", "statusId": "restraining", "linkedTo": "Target" }
+      ]
+    },
+    {
+      "id": "releaseHold",
+      "name": "Release Hold",
+      "description": "Let go of the target.",
+      "target": "Enemy",
+      "tags": ["grapple"],
+      "requirements": {
+        "actorHasStatusIds": [],
+        "actorHasLinkedStatusIds": ["restraining"],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": ["restrained"],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [
+        { "type": "RemoveStatus", "target": "Target", "statusId": "restrained", "linkedTo": "Source" },
+        { "type": "RemoveStatus", "target": "Self", "statusId": "restraining", "linkedTo": "Target" }
+      ]
+    },
+    {
+      "id": "breakFree",
+      "name": "Attempt to Break Free",
+      "description": "Try to escape the grapple (strength contest).",
+      "target": "Enemy",
+      "tags": ["grapple", "escape"],
+      "requirements": {
+        "actorHasStatusIds": [],
+        "actorHasLinkedStatusIds": ["restrained"],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": ["restraining"],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [
+        {
+          "type": "StatContest",
+          "context": "BreakFree",
+          "sourceStatId": "str",
+          "targetStatId": "str",
+          "sourceRoll": { "count": 1, "sides": 20 },
+          "targetRoll": { "count": 1, "sides": 20 },
+          "successIf": "SourceGreaterOrEqual",
+          "successEffects": [
+            { "type": "RemoveStatus", "target": "Self", "statusId": "restrained", "linkedTo": "Target" },
+            { "type": "RemoveStatus", "target": "Target", "statusId": "restraining", "linkedTo": "Source" }
+          ],
+          "failureEffects": []
+        }
+      ]
+    },
+    {
+      "id": "cry",
+      "name": "Cry",
+      "description": "Panic! It doesn't help, but it's allowed.",
+      "target": "Self",
+      "tags": ["grapple"],
+      "requirements": {
+        "actorHasStatusIds": ["restrained"],
+        "actorHasLinkedStatusIds": [],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": [],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [{ "type": "AddResource", "resourceStat": "hp", "amount": 0 }]
+    },
+    {
+      "id": "headbutt",
+      "name": "Headbutt",
+      "description": "A desperate attack you can still attempt while restrained.",
+      "target": "Enemy",
+      "tags": ["grapple"],
+      "requirements": {
+        "actorHasStatusIds": ["restrained"],
+        "actorHasLinkedStatusIds": [],
+        "forbidActorStatusIds": [],
+        "targetHasStatusIds": [],
+        "targetHasLinkedStatusIds": [],
+        "forbidTargetStatusIds": []
+      },
+      "effects": [
+        {
+          "type": "DealDamage",
+          "resourceStat": "hp",
+          "roll": { "count": 1, "sides": 6 },
+          "attackStat": "str",
+          "defenseStat": "def",
+          "accuracy": 1
+        }
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "id": "poisoned",
+      "name": "Poisoned",
+      "description": "Lose HP at the start of your turn.",
+      "durationTurns": 3,
+      "tags": ["poison", "debuff"],
+      "triggers": [
+        {
+          "when": "OnTurnStart",
+          "effects": [
+            {
+              "type": "RemoveResource",
+              "resourceStat": "hp",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen",
+      "name": "Regen",
+      "description": "Recover HP at the start of your turn.",
+      "durationTurns": 3,
+      "tags": ["buff"],
+      "triggers": [
+        {
+          "when": "OnTurnStart",
+          "effects": [
+            {
+              "type": "AddResource",
+              "resourceStat": "hp",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "description": "Move faster (higher turn order).",
+      "durationTurns": 2,
+      "tags": ["buff"],
+      "modifiers": [{ "statId": "spd", "add": 3 }]
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "description": "You are held in a grapple and can only attempt limited actions.",
+      "tags": ["grapple", "debuff"],
+      "allowOnlyMoveIds": ["cry", "breakFree", "headbutt"],
+      "modifiers": [{ "statId": "spd", "add": -5 }]
+    },
+    {
+      "id": "restraining",
+      "name": "Restraining",
+      "description": "You are holding someone; your hands are occupied.",
+      "tags": ["grapple", "buff"],
+      "allowOnlyMoveIds": ["noogie", "throw", "releaseHold"],
+      "modifiers": [{ "statId": "spd", "add": -2 }]
+    }
+  ],
+  "items": [
+    {
+      "id": "potion",
+      "kind": "Consumable",
+      "name": "Potion",
+      "description": "Heals HP.",
+      "tags": ["consumable"],
+      "effects": [
+        {
+          "type": "Heal",
+          "resourceStat": "hp",
+          "roll": { "count": 2, "sides": 4 }
+        }
+      ]
+    },
+    {
+      "id": "antidote",
+      "kind": "Consumable",
+      "name": "Antidote",
+      "description": "Cleanses poison.",
+      "tags": ["consumable"],
+      "effects": [
+        {
+          "type": "Cleanse",
+          "byTag": "poison"
+        }
+      ]
+    },
+    {
+      "id": "ironSword",
+      "kind": "Equipment",
+      "name": "Iron Sword",
+      "description": "A simple blade.",
+      "tags": ["equipment"],
+      "slot": "weapon",
+      "modifiers": [{ "statId": "atk", "add": 2 }]
+    },
+    {
+      "id": "leatherArmor",
+      "kind": "Equipment",
+      "name": "Leather Armor",
+      "description": "Light protection.",
+      "tags": ["equipment"],
+      "slot": "armor",
+      "modifiers": [{ "statId": "def", "add": 1 }]
+    }
+  ],
+  "characters": [
+    {
+      "id": "emberMage",
+      "name": "Ember Mage",
+      "description": "Fast and tricky.",
+      "baseStats": { "hp": 28, "spd": 12, "atk": 6, "str": 4, "def": 2 },
+      "moveIds": ["strike", "firstAid", "toxicNeedle", "haste", "breakFree", "cry", "headbutt"],
+      "startingInventory": [
+        { "itemId": "potion", "quantity": 2 },
+        { "itemId": "antidote", "quantity": 1 }
+      ],
+      "startingEquipment": {}
+    },
+    {
+      "id": "stoneKnight",
+      "name": "Stone Knight",
+      "description": "Sturdy defender.",
+      "baseStats": { "hp": 34, "spd": 8, "atk": 5, "str": 8, "def": 4 },
+      "moveIds": ["strike", "guard", "cleanse", "restrain", "noogie", "throw", "releaseHold"],
+      "startingInventory": [
+        { "itemId": "potion", "quantity": 1 },
+        { "itemId": "antidote", "quantity": 1 }
+      ],
+      "startingEquipment": {
+        "weapon": "ironSword",
+        "armor": "leatherArmor"
+      }
+    }
+  ]
+}
+
+

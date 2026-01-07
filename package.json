@@ -1,0 +1,17 @@
+{
+  "name": "tbrpg",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "pnpm --filter @tbrpg/engine build && pnpm --filter @tbrpg/persistence build && concurrently -n engine,persistence,web -c blue,magenta,green \"pnpm --filter @tbrpg/engine dev\" \"pnpm --filter @tbrpg/persistence dev\" \"pnpm --filter @tbrpg/web dev\"",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "clean": "pnpm -r --if-present clean"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
+
+
